@@ -1,0 +1,148 @@
+{
+  "status": "optimal",
+  "metrics": {
+    "total_value_achieved": 77,
+    "total_value_possible": 101,
+    "coverage_percentage": 76.2,
+    "penalty_score": 0
+  },
+  "schedule": [
+    {
+      "day": 0,
+      "slot_index": 0,
+      "slot_name": "утро",
+      "habits": [{ "id": "meditation", "name": "Медитация" }]
+    },
+    {
+      "day": 0,
+      "slot_index": 1,
+      "slot_name": "день",
+      "habits": [{ "id": "heavy_lunch", "name": "Сытный обед" }]
+    },
+    {
+      "day": 0,
+      "slot_index": 2,
+      "slot_name": "вечер",
+      "habits": []
+    },
+    {
+      "day": 1,
+      "slot_index": 0,
+      "slot_name": "утро",
+      "habits": [{ "id": "meditation", "name": "Медитация" }]
+    },
+    {
+      "day": 1,
+      "slot_index": 1,
+      "slot_name": "день",
+      "habits": [{ "id": "heavy_lunch", "name": "Сытный обед" }]
+    },
+    {
+      "day": 1,
+      "slot_index": 2,
+      "slot_name": "вечер",
+      "habits": []
+    },
+    {
+      "day": 2,
+      "slot_index": 0,
+      "slot_name": "утро",
+      "habits": [{ "id": "meditation", "name": "Медитация" }]
+    },
+    {
+      "day": 2,
+      "slot_index": 1,
+      "slot_name": "день",
+      "habits": [{ "id": "heavy_lunch", "name": "Сытный обед" }]
+    },
+    {
+      "day": 2,
+      "slot_index": 2,
+      "slot_name": "вечер",
+      "habits": []
+    },
+    {
+      "day": 3,
+      "slot_index": 0,
+      "slot_name": "утро",
+      "habits": [{ "id": "meditation", "name": "Медитация" }]
+    },
+    {
+      "day": 3,
+      "slot_index": 1,
+      "slot_name": "день",
+      "habits": [{ "id": "heavy_lunch", "name": "Сытный обед" }]
+    },
+    {
+      "day": 3,
+      "slot_index": 2,
+      "slot_name": "вечер",
+      "habits": []
+    },
+    {
+      "day": 4,
+      "slot_index": 0,
+      "slot_name": "утро",
+      "habits": [{ "id": "meditation", "name": "Медитация" }]
+    },
+    {
+      "day": 4,
+      "slot_index": 1,
+      "slot_name": "день",
+      "habits": [{ "id": "heavy_lunch", "name": "Сытный обед" }]
+    },
+    {
+      "day": 4,
+      "slot_index": 2,
+      "slot_name": "вечер",
+      "habits": []
+    },
+    {
+      "day": 5,
+      "slot_index": 0,
+      "slot_name": "утро",
+      "habits": [{ "id": "meditation", "name": "Медитация" }]
+    },
+    {
+      "day": 5,
+      "slot_index": 1,
+      "slot_name": "день",
+      "habits": [{ "id": "heavy_lunch", "name": "Сытный обед" }]
+    },
+    {
+      "day": 5,
+      "slot_index": 2,
+      "slot_name": "вечер",
+      "habits": []
+    },
+    {
+      "day": 6,
+      "slot_index": 0,
+      "slot_name": "утро",
+      "habits": [{ "id": "meditation", "name": "Медитация" }]
+    },
+    {
+      "day": 6,
+      "slot_index": 1,
+      "slot_name": "день",
+      "habits": [{ "id": "heavy_lunch", "name": "Сытный обед" }]
+    },
+    {
+      "day": 6,
+      "slot_index": 2,
+      "slot_name": "вечер",
+      "habits": []
+    }
+  ],
+  "unfitted_habits": [
+    {
+      "id": "run",
+      "name": "Пробежка",
+      "missing_occurrences": 3,
+      "reason_code": "DEPENDENCY_TIME_PREF_CONFLICT",
+      "reason": "Пробежка разрешена только утром (слот 0), а медитация должна быть строго раньше в тот же день: более раннего слота нет.",
+      "suggested_fix": "Уберите зависимость от медитации или добавьте слот раньше утра и разрешите медитацию в нём.",
+      "conflicting_with": ["meditation"]
+    }
+  ]
+}
