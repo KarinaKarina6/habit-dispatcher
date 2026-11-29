@@ -9,6 +9,7 @@ contracts/
   optimize.request.json    эталонный запрос
   optimize.response.json   эталонный ответ (мок для LeCodes)
   openapi.json             сгенерированная схема API
+  openapi-overlay.json     описание реальных тел ответов поверх схемы FastAPI
   decisions.md             согласованная семантика полей
 frontend-kit/              TS-модули для LeCodes
 scripts/export_openapi.py  экспорт OpenAPI из FastAPI-приложения
@@ -19,17 +20,18 @@ src/le_codes_hackathon/    Python-пакет бэкенда
 
 ## Frontend-kit
 
-Сейчас в каталоге есть только `lecodes-mapping.md`: `package.json` и TS-модулей нет, поэтому команды ниже пока не запускаются:
+Модули восстановлены, команды запускаются:
 
 ```bash
 cd frontend-kit
 npm ci
 npm run typecheck
+npm run generate:types   # перегенерация типов из contracts/openapi.json
 ```
 
-После восстановления модулей точкой входа для LeCodes станет `src/api/index.ts`: `optimize(body, options)`. По умолчанию планируется реальный `POST /api/v1/optimize`; для работы без бэкенда в файле ставится `USE_MOCK = true`.
+Точка входа для LeCodes — `src/api/index.ts`: `optimize(body, options)`. Рабочая конфигурация использует реальный `POST /api/v1/optimize` (`USE_MOCK = false`); для проверки без бэкенда в файле временно ставится `USE_MOCK = true`.
 
-Порядок сборки UI, маппинг полей и известные ограничения описаны в [frontend-kit/lecodes-mapping.md](frontend-kit/lecodes-mapping.md) (раздел 7).
+Порядок сборки UI, маппинг полей и проверка описаны в [frontend-kit/lecodes-mapping.md](frontend-kit/lecodes-mapping.md) (разделы 6 и 7).
 
 ## Бэкенд
 
@@ -71,6 +73,7 @@ uv run pytest
 
 - [x] `AGENTS.md`
 - [x] эталонные JSON-примеры и `contracts/decisions.md`
-- [ ] `package.json` и TS-модули в `frontend-kit` (см. `lecodes-mapping.md`, раздел 7)
-- [x] `contracts/openapi.json` от бэкендера
-- [ ] перегенерация типов из OpenAPI и подключение реального API в LeCodes
+- [x] `package.json` и TS-модули в `frontend-kit`; `npm run typecheck` проходит (см. `lecodes-mapping.md`, раздел 7)
+- [x] `contracts/openapi.json` от бэкендера, включая согласованную форму ошибки 422
+- [x] типы перегенерированы из OpenAPI (`npm run generate:types`) и подключён реальный API (`USE_MOCK = false`, URL и CORS проверены)
+- [x] `uv run pytest` — 6 тестов, `POST /api/v1/optimize` и префлайт CORS отвечают `200`

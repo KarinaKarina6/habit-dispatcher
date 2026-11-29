@@ -1,0 +1,253 @@
+{
+  "remove": {
+    "components.schemas": [
+      "HTTPValidationError",
+      "ValidationError"
+    ]
+  },
+  "merge": {
+    "components": {
+      "schemas": {
+        "ErrorResponse": {
+          "properties": {
+            "detail": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/ValidationIssue"
+                  },
+                  "type": "array"
+                }
+              ]
+            },
+            "error": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "error",
+            "detail"
+          ],
+          "title": "ErrorResponse",
+          "type": "object"
+        },
+        "HealthResponse": {
+          "properties": {
+            "status": {
+              "enum": [
+                "ok"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "title": "HealthResponse",
+          "type": "object"
+        },
+        "OptimizeResponse": {
+          "oneOf": [
+            {
+              "$ref": "#/components/schemas/SingleOptimizeResponse"
+            },
+            {
+              "$ref": "#/components/schemas/ParetoOptimizeResponse"
+            }
+          ],
+          "title": "OptimizeResponse"
+        },
+        "ParetoOptimizeResponse": {
+          "properties": {
+            "mode": {
+              "enum": [
+                "pareto"
+              ],
+              "type": "string"
+            },
+            "result": {
+              "items": {
+                "$ref": "#/components/schemas/SolveResult"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "mode",
+            "result"
+          ],
+          "title": "ParetoOptimizeResponse",
+          "type": "object"
+        },
+        "ScheduleEntry": {
+          "properties": {
+            "day": {
+              "type": "integer"
+            },
+            "habit": {
+              "type": "string"
+            },
+            "slot": {
+              "enum": [
+                "morning",
+                "noon",
+                "evening"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "day",
+            "slot",
+            "habit"
+          ],
+          "title": "ScheduleEntry",
+          "type": "object"
+        },
+        "SingleOptimizeResponse": {
+          "properties": {
+            "mode": {
+              "enum": [
+                "single"
+              ],
+              "type": "string"
+            },
+            "result": {
+              "$ref": "#/components/schemas/SolveResult"
+            }
+          },
+          "required": [
+            "mode",
+            "result"
+          ],
+          "title": "SingleOptimizeResponse",
+          "type": "object"
+        },
+        "SolveResult": {
+          "properties": {
+            "objective": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "schedule": {
+              "items": {
+                "$ref": "#/components/schemas/ScheduleEntry"
+              },
+              "type": "array"
+            },
+            "status": {
+              "type": "string"
+            },
+            "variables": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "status",
+            "objective",
+            "variables",
+            "schedule"
+          ],
+          "title": "SolveResult",
+          "type": "object"
+        },
+        "ValidationIssue": {
+          "properties": {
+            "ctx": {
+              "type": "object"
+            },
+            "input": {},
+            "loc": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "msg": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "loc",
+            "msg",
+            "type"
+          ],
+          "title": "ValidationIssue",
+          "type": "object"
+        }
+      }
+    },
+    "paths": {
+      "/api/v1/optimize": {
+        "post": {
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/OptimizeResponse"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "400": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorResponse"
+                  }
+                }
+              },
+              "description": "Infeasible model"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorResponse"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          }
+        }
+      },
+      "/health": {
+        "get": {
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HealthResponse"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            }
+          }
+        }
+      }
+    }
+  }
+}

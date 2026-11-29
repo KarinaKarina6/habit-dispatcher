@@ -92,12 +92,12 @@ objective = Σ_(i,t) x[i][t] * (w_v * val_i - w_h * hard_i)   -> max
 ## 6. Ошибки и интеграция
 
 - `POST /api/v1/optimize`, `Content-Type: application/json`. Успех — `200`.
-- Ошибка валидации — `422` с телом `{"error": "Validation error", "detail": [...]}` (кастомный обработчик `RequestValidationError`; `detail` — массив объектов `loc/msg/type/input?`). Сгенерированный `contracts/openapi.json` пока описывает для `422` стандартную схему `HTTPValidationError` — расхождение известное, клиент ориентируется на текст этого документа.
-- `400` зарезервирован за `{"error": "Infeasible model", "detail": "..."}`. Solver сейчас не выбрасывает `HTTPException(400)`: при неразрешимой модели приходит `200` со статусом PuLP и пустыми `variables`/`schedule`. Обработчик оставлен для совместимости.
+- Ошибка валидации — `422` с телом `{"error": "Validation error", "detail": [...]}` (кастомный обработчик `RequestValidationError`; `detail` — массив объектов `loc/msg/type/ctx?/input?`). `contracts/openapi.json` описывает для `422` ту же схему `ErrorResponse`: `detail` — строка (`400`) или массив `ValidationIssue`. FastAPI генерирует для `422` стандартную `HTTPValidationError`, поэтому экспортер `scripts/export_openapi.py` применяет наложение `contracts/openapi-overlay.json`: оно удаляет `HTTPValidationError`/`ValidationError` и добавляет фактические схемы ответов. Клиент ориентируется на этот согласованный контракт.
+- `400` зарезервирован за `{"error": "Infeasible model", "detail": "..."}`. Solver сейчас не выбрасывает `HTTPException(400)`: при неразрешимой модели приходит `200` со статусом PuLP и пустыми `variables`/`schedule`. Обработчик оставлен для совместимости. Оба статуса описаны в OpenAPI схемой `ErrorResponse`.
 - `GET /health` возвращает `{"status": "ok"}`.
 - CORS: разрешённые origin задаются переменной окружения `LECODES_ORIGINS` (список через запятую), по умолчанию `*`.
 - Клиент по умолчанию использует относительный путь `/api/v1`. Если бэкенд на другом origin, в LeCodes передаётся `baseUrl: "<BACKEND_ORIGIN>/api/v1"`.
-- Типы `frontend-kit/src/types/api.ts` перегенерируются из уже существующего `contracts/openapi.json`; шаг не выполнен, так как TS-модули пока отсутствуют (см. `frontend-kit/lecodes-mapping.md`, раздел 7). Ручное ведение типов прекращается.
+- Типы `frontend-kit/src/types/api.ts` перегенерируются из `contracts/openapi.json` командой `npm run generate:types` (скрипт `frontend-kit/scripts/generate-types.mjs`). Файл помечен как сгенерированный и вручную не редактируется: сначала меняется контракт, затем типы и клиент.
 
 ## 7. Эталонные примеры
 
@@ -107,5 +107,7 @@ objective = Σ_(i,t) x[i][t] * (w_v * val_i - w_h * hard_i)   -> max
 | `contracts/optimize.response.json` | Ответ на него, перегенерирован через API. |
 | `contracts/optimize.pareto.request.json` | Тот же запрос с `mode: pareto`. |
 | `contracts/optimize.pareto.response.json` | Ответ `pareto`: 5 решений в порядке весов из раздела 4. |
+| `contracts/openapi.json` | Схема API, включая фактические формы успешного ответа и ошибок. |
+| `contracts/openapi-overlay.json` | Наложение с описанием тел ответов поверх схемы, сгенерированной FastAPI. |
 
 Ответы получены с PuLP 4.3.1 / CBC 2.10.12. Точные числа и выбор одного из нескольких оптимальных расписаний могут отличаться у других версий решателя, поэтому проверять следует структуру и выполнимость ограничений, а не байт-в-байт совпадение.

@@ -1,0 +1,13 @@
+{
+  "name": "habit-dispatcher-frontend-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate:types": "node scripts/generate-types.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

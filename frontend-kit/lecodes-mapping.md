@@ -4,7 +4,7 @@ LeCodes — внешняя low-code платформа. В репозитори�
 
 ## 1. Подключение модулей
 
-Точка входа (после восстановления TS-модулей): `src/api/index.ts`. Из неё доступны:
+Точка входа: `src/api/index.ts`. Из неё доступны:
 
 ```ts
 import {
@@ -16,16 +16,18 @@ import {
 } from './src/api/index';
 ```
 
-Переключатель режима находится в `src/api/index.ts` — оставляется **одна** строка:
+Переключатель режима находится в `src/api/index.ts` — оставляется **одна** строка. Рабочая конфигурация использует реальный API:
 
 ```ts
-export const USE_MOCK = true;  // без бэкенда
-// export const USE_MOCK = false; // POST /api/v1/optimize
+export const USE_MOCK = false; // POST /api/v1/optimize
+// export const USE_MOCK = true; // только для проверки без бэкенда
 ```
 
-Если платформа не поддерживает относительные импорты между файлами, загрузите содержимое `src/types/api.ts`, `src/api/client.ts`, `src/mocks/index.ts`, `src/api/index.ts` как один модуль в порядке перечисления. Мок берётся импортом из `contracts/optimize.response.json` (копировать вручную нельзя): перед загрузкой в LeCodes нужно либо встроить этот JSON в модуль, либо загрузить его как отдельный JSON-ресурс по тому же пути.
+При `USE_MOCK = true` `optimize()` возвращает пример из `contracts/` и поддерживает `delayMs` для проверки состояния загрузки; при `false` вызов уходит на бэкенд.
 
-> Важно: `contracts/` лежит вне `frontend-kit/`. При копировании только каталога `frontend-kit` импорт JSON сломается.
+Если платформа не поддерживает относительные импорты между файлами, загрузите содержимое `src/types/api.ts`, `src/api/client.ts`, `src/mocks/index.ts`, `src/api/index.ts` как один модуль в порядке перечисления. Мок берётся импортом из `contracts/optimize.response.json` и `contracts/optimize.pareto.response.json` (копировать вручную нельзя): перед загрузкой в LeCodes нужно либо встроить эти JSON в модуль, либо загрузить их как отдельные JSON-ресурсы по тем же путям.
+
+> Важно: `contracts/` лежит вне `frontend-kit/`. При копировании только каталога `frontend-kit` импорт JSON сломается. Для typecast локально используется `src/types/contracts-json.d.ts`: TypeScript с `moduleResolution: "Bundler"` не резолвит JSON за пределами каталога проекта без объявления модуля.
 
 ## 2. Настройка REST-блока (`USE_MOCK = false`)
 
@@ -127,16 +129,23 @@ try {
 
 `formatDetail` превращает массив деталей `422` в многострочный текст вида `habits.0.freq: Input should be a valid integer`. Для `400` бэкенд возвращает `{"error": "Infeasible model", "detail": "..."}`; обработчик зарезервирован, solver такой ответ сейчас не порождает. При ошибке валидации `detail` — массив, при `400` — строка; клиент умеет оба варианта.
 
-## 6. Проверка перед подключением API
+## 6. Проверка подключения
 
-1. `USE_MOCK = true`, задержка `optimize(body, { delayMs: 600 })` — проверка состояния загрузки.
-2. Сравнить отрисованную сетку с `contracts/optimize.response.json`: 14 занятых ячеек, пустые ячейки добавлены frontend'ом, в `objective` дробная часть допустима.
-3. Отправить `contracts/optimize.pareto.request.json` — проверить 5 вариантов и порядок весов из `contracts/decisions.md`.
-4. Переключить `USE_MOCK = false` и отправить `contracts/optimize.request.json` на реальный бэкенд.
-5. Проверить сценарии `422`, `400` и сетевого сбоя (временно указать неверный `baseUrl`).
+1. `cd frontend-kit && npm ci && npm run typecheck` — модули и типы собираются без ошибок.
+2. `npm run generate:types` — типы перегенерируются из `contracts/openapi.json`; повторный запуск не меняет `src/types/api.ts`.
+3. Проверка мока: временно `USE_MOCK = true`, вызов `optimize(body, { delayMs: 600 })` — состояние загрузки; сетка должна совпасть с `contracts/optimize.response.json` (14 занятых ячеек, пустые добавлены frontend'ом, `objective: 53.0`).
+4. Проверка pareto: `optimize(paretoBody)` с моком — 5 вариантов в порядке весов из `contracts/decisions.md`.
+5. Рабочая конфигурация `USE_MOCK = false`: отправить `contracts/optimize.request.json` и `contracts/optimize.pareto.request.json` на реальный бэкенд (`200`, `single` / 5 решений). Проверить `422`, зарезервированный `400` и сетевой сбой (временно неверный `baseUrl`).
+6. CORS: запрос с заголовком `Origin: <origin страницы LeCodes>` должен вернуть `Access-Control-Allow-Origin`; префлайт `OPTIONS` — `200`.
+7. Бэкенд: `uv run pytest` и `uv run python scripts/export_openapi.py` (последний должен оставить `contracts/openapi.json` без изменений).
 
-## 7. Известные ограничения
+Проверка выполнена: typecheck зелёный, `uv run pytest` — 6 тестов, оба примера и префлайт CORS отвечают `200`, `422` возвращает `{error, detail}`.
 
-- В дереве сейчас нет `frontend-kit/package.json` и TS-модулей (`src/api/index.ts`, `src/types/api.ts`, `src/api/client.ts`, `src/mocks/index.ts`), поэтому `npm run typecheck` по правилу `AGENTS.md` выполнить невозможно. Таблицы выше описывают целевой контракт для восстановленных модулей.
-- `frontend-kit/src/types/api.ts` не перегенерирован из `contracts/openapi.json` — это отдельный шаг после восстановления TS-модулей. Типы вручную не ведутся.
-- Сгенерированный `contracts/openapi.json` пока описывает для `422` стандартную схему `HTTPValidationError`, тогда как реальный ответ имеет форму `{"error", "detail"}` (см. раздел 6 документа `contracts/decisions.md`).
+## 7. Состояние интеграции
+
+Ранее описанные ограничения сняты:
+
+- `package.json` и TS-модули восстановлены, `npm run typecheck` проходит по правилу `AGENTS.md`.
+- `frontend-kit/src/types/api.ts` генерируется из `contracts/openapi.json` командой `npm run generate:types` и вручную не редактируется.
+- `USE_MOCK = false`: подключён реальный `POST /api/v1/optimize`, URL и CORS проверены.
+- Форма ошибки `422` согласована: экспортер применяет `contracts/openapi-overlay.json`, поэтому OpenAPI описывает реальный `{error, detail}` вместо стандартного `HTTPValidationError` (см. раздел 6 `contracts/decisions.md`).
