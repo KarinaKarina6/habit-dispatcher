@@ -1,0 +1,211 @@
+{
+  "components": {
+    "schemas": {
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Habit": {
+        "properties": {
+          "dur": {
+            "title": "Dur",
+            "type": "integer"
+          },
+          "freq": {
+            "title": "Freq",
+            "type": "integer"
+          },
+          "hard": {
+            "title": "Hard",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "val": {
+            "title": "Val",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "freq",
+          "dur",
+          "val",
+          "hard"
+        ],
+        "title": "Habit",
+        "type": "object"
+      },
+      "TaskInput": {
+        "properties": {
+          "DailyResource": {
+            "title": "Dailyresource",
+            "type": "integer"
+          },
+          "OneSlotConflicts": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "title": "Oneslotconflicts",
+            "type": "array"
+          },
+          "SubsequentSlotsConflicts": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "title": "Subsequentslotsconflicts",
+            "type": "array"
+          },
+          "capacity": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Capacity",
+            "type": "object"
+          },
+          "habits": {
+            "items": {
+              "$ref": "#/components/schemas/Habit"
+            },
+            "title": "Habits",
+            "type": "array"
+          },
+          "mode": {
+            "default": "single",
+            "enum": [
+              "single",
+              "pareto"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "DailyResource",
+          "capacity",
+          "habits",
+          "OneSlotConflicts",
+          "SubsequentSlotsConflicts"
+        ],
+        "title": "TaskInput",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "Optimization API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/optimize": {
+      "post": {
+        "operationId": "optimize_api_v1_optimize_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Optimize"
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health"
+      }
+    }
+  }
+}
