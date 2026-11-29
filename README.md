@@ -14,6 +14,8 @@ contracts/
 frontend-kit/              TS-модули для LeCodes
 scripts/export_openapi.py  экспорт OpenAPI из FastAPI-приложения
 src/le_codes_hackathon/    Python-пакет бэкенда
+Dockerfile                 образ API на Python 3.13 + uv
+docker-compose.yml         запуск API на порту 8000
 ```
 
 Правила работы с репозиторием — в [AGENTS.md](AGENTS.md).
@@ -68,6 +70,14 @@ uv run python scripts/export_openapi.py
 ```bash
 uv run pytest
 ```
+
+Запуск через Docker (контекст сборки — корень репозитория):
+
+```bash
+docker compose up --build
+```
+
+Образ собирается из `uv.lock`, running-пользователь — непривилегированный `appuser`; доступность проверяется через `GET /health`.
 
 ## Статус
 
