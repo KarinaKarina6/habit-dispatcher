@@ -19,15 +19,17 @@ src/le_codes_hackathon/    Python-пакет бэкенда
 
 ## Frontend-kit
 
+Сейчас в каталоге есть только `lecodes-mapping.md`: `package.json` и TS-модулей нет, поэтому команды ниже пока не запускаются:
+
 ```bash
 cd frontend-kit
 npm ci
 npm run typecheck
 ```
 
-Точка входа для LeCodes — `src/api/index.ts`: `optimize(body, options)`. По умолчанию включён реальный `POST /api/v1/optimize`; для работы без бэкенда в файле ставится `USE_MOCK = true`.
+После восстановления модулей точкой входа для LeCodes станет `src/api/index.ts`: `optimize(body, options)`. По умолчанию планируется реальный `POST /api/v1/optimize`; для работы без бэкенда в файле ставится `USE_MOCK = true`.
 
-Порядок сборки UI и маппинг полей описаны в [frontend-kit/lecodes-mapping.md](frontend-kit/lecodes-mapping.md).
+Порядок сборки UI, маппинг полей и известные ограничения описаны в [frontend-kit/lecodes-mapping.md](frontend-kit/lecodes-mapping.md) (раздел 7).
 
 ## Бэкенд
 
@@ -69,6 +71,6 @@ uv run pytest
 
 - [x] `AGENTS.md`
 - [x] эталонные JSON-примеры и `contracts/decisions.md`
-- [x] типы, клиент, мок и проверка примеров в `frontend-kit`
+- [ ] `package.json` и TS-модули в `frontend-kit` (см. `lecodes-mapping.md`, раздел 7)
 - [x] `contracts/openapi.json` от бэкендера
 - [ ] перегенерация типов из OpenAPI и подключение реального API в LeCodes

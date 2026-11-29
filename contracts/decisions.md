@@ -97,7 +97,7 @@ objective = Σ_(i,t) x[i][t] * (w_v * val_i - w_h * hard_i)   -> max
 - `GET /health` возвращает `{"status": "ok"}`.
 - CORS: разрешённые origin задаются переменной окружения `LECODES_ORIGINS` (список через запятую), по умолчанию `*`.
 - Клиент по умолчанию использует относительный путь `/api/v1`. Если бэкенд на другом origin, в LeCodes передаётся `baseUrl: "<BACKEND_ORIGIN>/api/v1"`.
-- После появления `contracts/openapi.json` типы `frontend-kit/src/types/api.ts` перегенерируются из него; ручное ведение типов прекращается.
+- Типы `frontend-kit/src/types/api.ts` перегенерируются из уже существующего `contracts/openapi.json`; шаг не выполнен, так как TS-модули пока отсутствуют (см. `frontend-kit/lecodes-mapping.md`, раздел 7). Ручное ведение типов прекращается.
 
 ## 7. Эталонные примеры
 
