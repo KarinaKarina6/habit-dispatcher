@@ -1,45 +1,48 @@
 {
-  "settings": {
-    "days_per_week": 7,
-    "slots_per_day": 3,
-    "slot_names": ["утро", "день", "вечер"],
-    "slot_start_hours": [8, 13, 19]
+  "DailyResource": 12,
+  "capacity": {
+    "morning": 2,
+    "noon": 1,
+    "evening": 3
   },
   "habits": [
     {
-      "id": "run",
-      "name": "Пробежка",
-      "duration_slots": 1,
-      "frequency": 3,
-      "value": 8,
-      "energy": "high",
-      "time_pref": ["утро"],
-      "fixed": false
+      "name": "плавание",
+      "freq": 3,
+      "dur": 2,
+      "val": 10,
+      "hard": 4
     },
     {
-      "id": "meditation",
-      "name": "Медитация",
-      "duration_slots": 1,
-      "frequency": 7,
-      "value": 6,
-      "energy": "low",
-      "time_pref": ["утро", "вечер"],
-      "fixed": false
+      "name": "английский",
+      "freq": 7,
+      "dur": 2,
+      "val": 3,
+      "hard": 6
     },
     {
-      "id": "heavy_lunch",
-      "name": "Сытный обед",
-      "duration_slots": 1,
-      "frequency": 7,
-      "value": 5,
-      "energy": "med",
-      "time_pref": ["день"],
-      "fixed": true
+      "name": "медитация",
+      "freq": 14,
+      "dur": 1,
+      "val": 9,
+      "hard": 1
     }
   ],
-  "constraints": {
-    "mutual_exclusions": [["run", "heavy_lunch"]],
-    "dependencies": [{ "after": "meditation", "before": "run" }],
-    "min_gap_hours": [{ "habit_a": "run", "habit_b": "run", "min_hours": 24 }]
-  }
+  "OneSlotConflicts": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ]
+  ],
+  "SubsequentSlotsConflicts": [
+    [
+      0,
+      1
+    ]
+  ],
+  "mode": "single"
 }
