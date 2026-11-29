@@ -1,0 +1,40 @@
+{
+    "DailyResource": 12,
+    "capacity": {
+        "morning": 2,
+        "noon": 1,
+        "evening": 3
+    },
+    "habits": [
+        {
+            "name": "плавание",
+            "freq": 3,
+            "dur": 2,
+            "val": 10,
+            "hard": 4
+        },
+        {
+            "name": "английский",
+            "freq": 7,
+            "dur": 2,
+            "val": 3,
+            "hard": 6
+        },
+        {
+            "name": "медитация",
+            "freq": 14,
+            "dur": 1,
+            "val": 9,
+            "hard": 1
+        }
+    ],
+    "OneSlotConflicts": [
+        [0, 1],
+        [1, 2]
+    ],
+    "SubsequentSlotsConflicts":
+    [
+        [0, 1]
+    ],
+    "mode": "pareto"
+}
